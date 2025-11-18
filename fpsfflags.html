@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FPS FFLAGS GENERATOR</title>
+<p>note: generating takes between 1-10 seconds depending on the machine.(its random basically)</p>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #1a1a1a;
+    background-image: radial-gradient(circle at center, rgba(255,255,255,0.05), rgba(30,30,30,1) 60%, rgba(20,20,20,1) 100%);
+    color: #eaeaea;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px;
+    min-height: 100vh;
+  }
+
+  .badge {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #ff0000;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    font-size: 0.9rem;
+    box-shadow: 0 0 10px rgba(255,0,0,0.5);
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(255,255,255,0.3);
+    margin-bottom: 30px;
+    text-align: center;
+  }
+
+  #loading {
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 20px;
+    text-shadow: 0 0 6px rgba(255,255,255,0.3);
+  }
+
+  #fflags {
+    display: none;
+    white-space: pre-line;
+    background: rgba(255,255,255,0.05);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    width: 90%;
+    max-width: 700px;
+    overflow-x: auto;
+    margin-bottom: 20px;
+  }
+
+  button {
+    padding: 12px 25px;
+    background: #000;
+    color: #fff;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 1.1rem;
+    box-shadow: 0 0 10px rgba(255,255,255,0.1);
+    transition: 0.2s;
+    margin: 5px;
+    position: relative;
+  }
+
+  button:hover {
+    background: #111;
+    box-shadow: 0 0 15px rgba(255,255,255,0.2);
+  }
+
+  button.loading::after {
+    content: "";
+    display: inline-block;
+    margin-left: 10px;
+    border: 2px solid #fff;
+    border-top: 2px solid #000;
+    border-radius: 50%;
+    width: 14px;
+    height: 14px;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  #info-text {
+    margin-top: 10px;
+    color: #ccc;
+    font-size: 0.9rem;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="badge">BETA</div>
+<h1>FPS FFLAGS GENERATOR</h1>
+<div id="loading"></div>
+<div id="fflags"></div>
+<div>
+  <button id="generateBtn">Start Generating</button>
+  <button id="copyBtn" style="display:none;">Copy FFlags</button>
+  <button id="downloadBtn" style="display:none;">Download as TXT</button>
+</div>
+<div id="info-text">Currently supports 257+ FFLAGS</div>
+
+<script>
+  // Example FFlags dataset (replace with full list)
+  const fflagsData = {
+  "FLogNetwork": "7",
+    "FFlagAnimationClipMemCacheEnabled": "True",
+    "DFIntLightstepHTTPTransportHundredthsPercent2": "0",
+    "DFFlagDebugAnalyticsSendUserId": "False",
+    "FFlagFixGraphicsQuality": "True",
+    "FFlagDontCreatePingJob": "True",
+    "FFlagLuaAppSystemBar": "False",
+    "FFlagAdServiceEnabled": "False",
+    "DFFlagBatchAssetApiNoFallbackOnFail": "False",
+    "FIntRakNetDatagramMessageIdArrayLength": "1024",
+    "DFIntPlayerNetworkUpdateRate": "60",
+    "FFlagAdServiceEnabled": "False",
+  "FFlagDebugDisableTelemetryEphemeralCounter": "True",
+  "FIntDebugForceMSAASamples": "1",
+  "DFStringLightstepToken": "null",
+  "FFlagDebugForceFutureIsBrightPhase3": "True",
+  "FFlagDebugGraphicsPreferD3D11FL10": "False",
+  "DFStringRobloxAnalyticsURL": "null",
+  "FFlagFixGraphicsQuality": "True",
+  "DFIntRaknetBandwidthInfluxHundredthsPercentageV2": "10000",
+  "DFFlagDebugPerfMode": "False",
+  "FStringCoreScriptBacktraceErrorUploadToken": "null",
+  "DFIntDebugFRMQualityLevelOverride": "1",
+  "FFlagDebugDisableTelemetryEventIngest": "True",
+  "DFStringCrashUploadToBacktraceBaseUrl": "null",
+  "FFlagEnableV3MenuABTest3": "False",
+  "FIntRuntimeMaxNumOfThreads": "2400",
+  "FFlagDebugDisableTelemetryPoint": "True",
+  "DFIntCodecMaxIncomingPackets": "100",
+  "FFlagPreloadAllFonts": "False",
+  "FFlagFastGPULightCulling3": "True",
+  "DFStringTelemetryV2Url": "null",
+  "DFIntPerformanceControlTextureQualityBestUtility": "-1",
+  "FFlagDisablePostFx": "True",
+  "DFIntRakNetResendRttMultiple": "1",
+  "FFlagDisableNewIGMinDUA": "True",
+  "DFFlagDebugPauseVoxelizer": "True",
+  "FFlagDebugCheckRenderThreading": "True",
+  "FFlagDebugDisableTelemetryV2Event": "True",
+  "DFIntRenderingThrottleDelayInMS": "1",
+  "FFlagDebugDisableTelemetryV2Counter": "True",
+  "DFStringCrashUploadToBacktraceMacPlayerToken": "null",
+  "FFlagDebugGraphicsPreferD3D11": "True",
+  "DFStringAltHttpPointsReporterUrl": "null",
+  "DFIntConnectionMTUSize": "1200",
+  "FFlagDebugGraphicsPreferOpenGL": "True",
+  "FFlagEnableInGameMenuChrome": "True",
+  "DFIntWaitOnRecvFromLoopEndedMS": "100",
+  "FFlagDebugDisableTelemetryEphemeralStat": "True",
+  "FFlagDebugSkyGray": "True",
+  "DFFlagDisableDPIScale": "True",
+  "DFIntCodecMaxOutgoingFrames": "10000",
+  "DFIntRaknetBandwidthPingSendEveryXSeconds": "1",
+  "FFlagDebugRenderingSetDeterministic": "True",
+  "FFlagDebugDisableTelemetryV2Stat": "True",
+  "DFFlagTextureQualityOverrideEnabled": "True",
+  "DFIntWaitOnUpdateNetworkLoopEndedMS": "100",
+  "FFlagDebugGraphicsPreferVulkan": "True",
+  "DFIntRakNetClockDriftAdjustmentPerPingMillisecond": "100",
+  "DFFlagDebugRenderForceTechnologyVoxel": "True",
+  "DFIntCSGLevelOfDetailSwitchingDistance": "0",
+  "FFlagEnableInGameMenuChromeABTest3": "False",
+  "DFIntCSGLevelOfDetailSwitchingDistanceL34": "0",
+  "DFIntTextureQualityOverride": "0",
+  "DFStringLightstepHTTPTransportUrlHost": "null",
+  "FIntRenderShadowIntensity": "0",
+  "DFIntRakNetLoopMs": "1",
+  "FFlagEnableMenuControlsABTest": "False",
+  "FIntFullscreenTitleBarTriggerDelayMillis": "18000000",
+  "DFStringLightstepHTTPTransportUrlPath": "null",
+  "FFlagEnableInGameMenuModernization": "True",
+  "DFIntMaxProcessPacketsJobScaling": "10000",
+  "DFIntTaskSchedulerTargetFps": "69420",
+  "FIntTerrainArraySliceSize": "0",
+  "DFIntTextureCompositorActiveJobs": "0",
+  "DFIntMegaReplicatorNetworkQualityProcessorUnit": "10",
+  "DFStringHttpPointsReporterUrl": "null",
+  "FFlagEnableInGameMenuControls": "True",
+  "DFIntClientLightingTechnologyChangedTelemetryHundredthsPercent": "0",
+  "DFIntMaxProcessPacketsStepsPerCyclic": "5000",
+  "FFlagRenderDebugCheckThreading2": "True",
+  "DFIntCSGLevelOfDetailSwitchingDistanceL23": "0",
+  "DFIntLargePacketQueueSizeCutoffMB": "1000",
+  "DFFlagDisableFastLogTelemetry": "True",
+  "DFIntCSGLevelOfDetailSwitchingDistanceL12": "0",
+  "DFIntMaxProcessPacketsStepsAccumulated": "0",
+  "FFlagNewLightAttenuation": "True",
+  "FFlagGameBasicSettingsFramerateCap5": "True",
+  "FIntTaskSchedulerThreadMin": "3",
+  "FFlagTaskSchedulerLimitTargetFpsTo2402": "False",
+  "DFFlagBrowserTrackerIdTelemetryEnabled": "False",
+  "FLogNetwork": "7",
+  "FFlagHandleAltEnterFullscreenManually": "False",
+  "DFIntMaxAverageFrameDelayExceedFactor": "0",
+  "DFIntCSGLevelOfDetailSwitchingDistance": "1",
+  "DFIntCSGLevelOfDetailSwitchingDistanceL12": "1",
+  "DFIntCSGLevelOfDetailSwitchingDistanceL23": "1",
+  "DFIntCSGLevelOfDetailSwitchingDistanceL34": "1",
+  "DFIntSimArbiterCFLLengthScaleThou": "2147483647",
+  "DFIntAnimationLodFacsVisibilityDenominator": "2",
+  "DFIntPerformanceControlFrameTimeMaxUtility": "-1",
+  "DFIntTimestepArbiterThresholdCFLThou": "300",
+  "DFIntMemoryUtilityCurveBaseHundrethsPercent": "2500",
+  "DFIntGraphicsOptimizationModeMaxFrameTimeTargetMs": "25",
+  "DFIntGraphicsOptimizationModeMinFrameTimeTargetMs": "20",
+  "DFFlagDebugPauseVoxelizer": "True",
+  "DFFlagDebugExtendFramerateWidget": "True",
+  "DFFlagDebugRenderForceTechnologyVoxel": "True",
+  "DFFlagDebugOverrideProfileFrameTimeNow": "True",
+  "DFFlagDebugPerformanceControlEnableFrameTimeOverrideImGui": "True",
+  "FIntContentProviderPreloadHangHashRepeatCount": "2147483647",
+  "FFlagDebugDontLoadServerCoreScriptsForLuaAppInAPS": "True",
+  "FIntAssetPreloadingParallelRequestsCount": "2147483647",
+  "FFlagRemovedRbxRenderingPreProcessor": "True",
+  "DFFlagReportPlayerLoadTimeEvents4": "True",
+  "DFFlagEnablePreloadAvatarAssets": "True",
+  "DFFlagEnableTexturePreloading": "True",
+  "DFFlagEnableSoundPreloading": "True",
+  "DFFlagEnableMeshPreloading": "True",
+  "FFlagAssetPreloadingIXP": "True",
+  "FFlagFixMeshLoadingHang": "True",
+  "DFIntInterpolationNumParallelTasks": "4",
+  "FLogGameJoinLoadTime": "1",
+  "DFLogCharacterLoadTime": "1",
+  "DFIntPreloadTextureTimeBuget": "1",
+  "FStringGetPlayerImageDefaultTimeout": "1",
+  "DFIntPlayerLoadTimeEventsThrottleHundredthsPercent": "1",
+  "FFlagJoinTimeIXP2": "True",
+  "DFFlagDebugForceAnisoOff": "True",
+  "DFIntPerformanceControlFrameTimeMax": "1",
+  "DFIntMemoryUtilityCurveNumSegments": "0",
+  "DFIntDebugFRMQualityLevelOverride": "1",
+  "DFIntAnimationLodFacsDistanceMin": "10",
+  "DFIntAnimationLodFacsDistanceMax": "50",
+  "DFIntTaskSchedulerTargetFps": "34347743",
+  "DFIntDebugRestrictGCDistance": "1",
+  "DFIntMaxFrameBufferSize": "10",
+  "FFlagChatTranslationEnableSystemMessage": "False",
+  "FFlagTaskSchedulerLimitTargetFpsTo2402": "false",
+  "FFlagEnableHarmonyOnFrameRateManager4": "True",
+  "FFlagEnableTFFeedbackModeEntryCheck": "False",
+  "FFlagDisableFeedbackSoothsayerCheck": "False",
+  "FFlagChatTranslationSettingEnabled3": "False",
+  "FFlagAppChatRebrandIconUpdates": "False",
+  "FFlagOptimizeCFrameUpdatesIC4": "True",
+  "FFlagOptimizeCFrameUpdates4": "True",
+  "FFlagAlwaysShowVRToggleV3": "False",
+  "FFlagAdServiceEnabled": "False",
+  "FFlagDisablePostFx": "True",
+  "FIntV1MenuLanguageSelectionFeaturePerMillageRollout": "0",
+  "FIntFullscreenTitleBarTriggerDelayMillis": "3600000",
+  "FIntInterpolationAwareTargetTimeLerpHundredth": "100",
+  "FIntCoordinatorMemoryPrioritizationFrequencyHz": "0",
+  "FIntCoordinatorPlannerStepsPerIteration": "0",
+  "FIntMaquettesFrameRateBufferPercentage": "0",
+  "FIntRomarkStartWithGraphicQualityLevel": "10",
+  "FIntSimWorldTaskQueueParallelTasks": "4",
+  "FIntRenderNodeEnterSleepingFrames": "0",
+  "FIntRenderGrassDetailStrands": "0",
+  "FIntDebugForceMSAASamples": "1",
+  "FIntRenderShadowIntensity": "0",
+  "FIntFRMMaxGrassDistance": "0",
+  "FIntFRMMinGrassDistance": "0",
+  "FFlagRenderEnableGlobalInstancingD3D11": "True",
+  "FFlagDebugGraphicsPreferD3D11": "True",
+  "FFlagGraphicsD3D11ExtraInitLog": "False",
+  "FFlagDisableHQShadersLowEndDx11": "True",
+  "FStringGraphicsDisableUnalignedDxtGPUNameBlacklist": "NVIDIA GeForce GT 1030",
+  "FIntRenderDx11LowEndCoreCount": "4",
+  "DFIntRuntimeConcurrency": "3",
+  "FIntTaskSchedulerAutoThreadLimit": "3",
+  "FIntTaskSchedulerAsyncTasksMinimumThreadCount": "4",
+  "DFIntTaskSchedulerJobInGameThreads": "4",
+  "DFIntTaskSchedulerJobInitThreads": "4",
+  "DFIntGraphicsOptimizationModeFRMFrameRateTarget": "75",
+  "FIntRenderMsFrameGatherInterval": "75",
+  "FFlagParallelLuauRuntimeConcurrency": "True",
+  "FFlagUserMaquettesSupportEnabled": "True",
+  "DFFlagExperienceSignalsIngestRefactorEnabled": "True",
+  "FFlagLuauSolverV2": "True",
+  "FFlagLuauCodegen": "True",
+  "DFIntLCCageDeformLimit": "-1",
+  "FFlagPerformanceControlLinearUtility": "True",
+  "FFlagPerformanceControlRuntimeMutex": "True",
+  "FFlagPerformanceControlUsesRuntime2": "True",
+  "FFlagSimDcdDeltaReplication": "True",
+  "FFlagDebugRenderingSetDeterministic": "True",
+  "FFlagRenderCBRefactor2": "True",
+  "FFlagSimDcdRefactorDelta3": "True",
+  "FFlagPerformanceControlEnablePortTextureManagerTrimMemory": "True",
+  "FFlagPerformanceControlEnableBoostedOomModelExecution2": "True",
+  "FFlagDebugSkyGray": "True",
+  "FStringDebugGraphicsPreferredGPUName": "NVIDIA GeForce GT 1030",
+  "DFIntGraphicsOptimizationModePerformanceBiasPercent": "100",
+  "FStringIXPGraphicsOptimizationModePerformanceBias": "performanceBias",
+  "FStringIXPGraphicsOptimizationModeBalancedBias": "null",
+  "FStringIXPGraphicsOptimizationModeQualityBias": "null",
+  "DFIntDebugPerformanceControlFrameTime": "1",
+  "FIntVertexSmoothingGroupTolerance": "0",
+  "FStringInstancesToPoolByName": "Motor6D:800;Decal:800;Frame:800;Animation:800;Vector3Value:800;SpecialMesh:800;StringValue:800;ImageLabel:800;UIStroke:800;TextLabel:800;",
+  "DFFlagSimAdaptiveExplicitlyMarkInterpolatedAssemblies": "True",
+  "DFFlagAcceleratorUpdateOnPropsAndValueTimeChange": "True",
+  "FFlagAvatarUseRuntimeThreads": "True",
+  "FIntCLI20390_2": "0",
+  "FFlagRobloxInputUsesRuntime": "True",
+  "FFlagLuaAppLegacyInputSettingRefactor": "True",
+  "FIntDefaultJitterN": "0",
+  "FFlagIsWrapLayerEnabledRefactor": "True",
+  "FFlagUserCameraControlLastInputTypeUpdate": "false",
+  "FFlagPreComputeAcceleratorArrayForSharingTimeCurve": "True",
+  "FFlagAnimationStreamSourceUseRuntimeSyncPrims": "True",
+  "DFIntPhysicsNOUCountHundredth": "2147483647",
+  "DFFlagSimAdaptiveAdjustTimestepForControllerManager": "False",
+  "DFFlagOptimizeNoCollisionPrimitiveInMidphaseCrash": "True",
+  "FFlagAnimationStreamTrackUseRuntimeSyncPrims": "True",
+  "DFIntSimExplicitlyCappedTimestepMultiplier": "500",
+  "DFIntSimDefaultHumanoidTimestepMultiplier": "100",
+  "DFIntTimestepArbiterCollidingHumanoidTsm": "100",
+  "FFlagEnablePhysicsAdaptiveTimeSteppingIXP": "True",
+  "FStringPhysicsAdaptiveTimeSteppingIXP": "Physics.DefaultTimeStepping",
+  "FFlagKeyframeSequenceUseRuntimeSyncPrims": "True",
+  "DFFlagAnimatorRetargetInterpolateFKCorrection": "True",
+  "DFIntAnimatorRetargetInterpolateFKCorrectionMaxAngleDeg": "360",
+  "DFIntAnimatorRetargetInterpolateFKCorrectionMinAngleDeg": "0",
+  "DFIntS2PhysicsSenderRate": "64",
+  "FFlagAnimatorRetargetSkipAnkleModification": "False",
+  "FFlagEnableCreateAssetAsync": "True",
+  "FFlagFixIntervalStatsSynchronization": "True",
+  "DFIntRakNetMinAckGrowthPercent": "0",
+  "FFlagHumanoidStateUseRuntimeSyncPrims": "True",
+  "FFlagRealTimeAnimationEnableRefactor": "True",
+  "FFlagQuaternionPoseCorrection": "True",
+  "FFlagLuaMenuPerfImprovements": "True",
+  "FFlagFasterPreciseTime4": "True",
+  "FFlagSmoothInputOffset": "True",
+  "DFFlagAnimatorAnywhere": "True",
+  "DFIntTimestepArbiterHumanoidLinearVelThreshold": "20",
+  "DFFlagEnableControlRigIkTargets": "True",
+  "DFFlagAnimatorPostProcessIK": "True",
+  "DFFlagAnimatorEnableNewAdornments": "True",
+  "FFlagLiveAnimationUpdateSupport": "True",
+  "FIntMaxTimestepMultiplierAcceleration": "100",
+  "FIntMaxTimestepMultiplierVelocity": "100",
+  "FIntMaxTimestepMultiplierHumanoid": "100",
+  "FIntSmoothMouseSpringFrequencyTenths": "100",
+  "FIntRuntimeMaxNumOfConditions": "1000000",
+  "FIntRuntimeMaxNumOfSchedulers": "1000000",
+  "FIntRuntimeMaxNumOfSemaphores": "1000000",
+  "FIntRuntimeMaxNumOfLatches": "1000000",
+  "FIntRuntimeMaxNumOfMutexes": "1000000",
+  "FIntRuntimeMaxNumOfThreads": "1000000",
+  "FIntRuntimeMaxNumOfStrands": "1000000",
+  "FFlagEnableTelemetryProtocol": "False",
+  "FFlagEnableTelemetryService1": "False",
+  "FFlagDisableMemoryTracking": "True",
+  "FFlagOpenTelemetryEnabled2": "False",
+  "FFlagSimStepPhysicsEnableTelemetry": "False",
+  "DFFlagDisableFastLogTelemetry": "True",
+  "FIntProfileTelemetryTickRateMs": "2147483647",
+  "FIntOpenTelemetryScheduleDelayMillis": "2147483647",
+  "DFFlagEnableTelemetryV2FRMStats": "False",
+  "DFStringTelemetryV2Url": "0.0.0.0",
+  "DFStringTelegrafAddress": "0.0.0.0",
+  "FLogTencentAuthPath": "null",
+  "FFlagEnableTelemetryServicePlaySessionInfo": "False",
+  "DFIntRbxStorageTelemetryIntervalMS": "2147483647",
+  "FIntLogTelemetrySinkIntervalSeconds": "2147483647",
+  "DFIntAnalyticsMaxSendWaitTimeMs": "2137483647",
+  "DFStringHttpPointsReporterUrl": "http://opt-out.roblox.com",
+  "DFStringAnalyticsEventStreamUrlEndpoint": "opt-out",
+  "DFIntAnalyticsServiceMonitoringPeriod": "0",
+  "FIntLuaAnalyticsReleasePeriod": "2147483647",
+  "DFStringRobloxAnalyticsURL": "http://opt-out.roblox.com",
+  "FFlagCollectAnalyticsForSystemMenu": "False",
+  "FStringAnalyticsSessionIdName": "https://opt-out.roblox.com/",
+  "DFIntMegaReplicatorNumParallelTasks": "4",
+  "DFIntNetworkClusterPacketCacheNumParallelTasks": "4",
+  "DFIntReplicationDataCacheNumParallelTasks": "4",
+  "FIntLuaGcParallelMinMultiTasks": "4",
+  "FIntSmoothClusterTaskQueueMaxParallelTasks": "4",
+  "DFIntPhysicsReceiveNumParallelTasks": "4",
+  "DFStringWebviewUrlAllowlist": "www.youtube-nocookie.com",
+  "DFFlagWindowsWebViewTelemetryEnabled": "False",
+  "DFIntMacWebViewTelemetryThrottleHundredthsPercent": "0",
+  "DFIntWindowsWebViewTelemetryThrottleHundredthsPercent": "0",
+  "FIntStudioWebView2TelemetryHundredthsPercent": "0",
+  "FFlagSyncWebViewCookieToEngine2": "False",
+  "FFlagUpdateHTTPCookieStorageFromWKWebView": "False",
+  "DFFlagVoiceChatCullingRecordEventIngestTelemetry": "False",
+  "FFlagVoiceChatCullingEnableMutedSubsTelemetry": "False",
+  "FFlagVoiceChatCullingEnableStaleSubsTelemetry": "False",
+  "FFlagVoiceChatCustomAudioMixerEnableUpdateSourcesTelemetry2": "False",
+  "FFlagVoiceChatDontSendTelemetryForPubIceTrickle": "False",
+  "FFlagVoiceChatPeerConnectionTelemetryDetails": "False",
+  "FFlagVoiceChatRobloxAudioDeviceUpdateRecordedBufferTelemetryEnabled": "False",
+  "FFlagVoiceChatSubscriptionsDroppedTelemetry": "False",
+  "FIntLuaVoiceChatAnalyticsPointsThrottle": "0",
+  "DFFlagVoiceChatJoinProfilingUsingTelemetryStat_RCC": "False",
+  "FIntVoiceChatPerfSensitiveTelemetryIntervalSeconds": "-1",
+  "DFFlagVoiceChatPossibleDuplicateSubscriptionsTelemetry": "False",
+  "DFIntVoiceChatTaskStatsTelemetryThrottleHundrethsPercent": "0",
+  "FFlagEnableLuaVoiceChatAnalyticsV2": "False",
+  "FFlagLuaVoiceChatAnalyticsBanMessage": "False",
+  "FFlagLuaVoiceChatAnalyticsUseCounterV2": "False",
+  "FFlagLuaVoiceChatAnalyticsUseEventsV2": "False",
+  "FFlagLuaVoiceChatAnalyticsUsePointsV2": "False",
+  "FStringTencentAuthPath": "null",
+  "FStringExperienceGuidelinesExplainedPageUrl": "https://www.gov.cn",
+  "DFFlagPolicyServiceReportIsNotSubjectToChinaPolicies": "False",
+  "DFFlagPolicyServiceReportDetailIsNotSubjectToChinaPolicies": "False",
+  "DFIntPolicyServiceReportDetailIsNotSubjectToChinaPoliciesHundredthsPercentage": "10000",
+  "FFlagDebugGraphicsPreferVulkan": "True",
+  "FIntDebugTextureManagerSkipMips": "2",
+  "DFFlagTextureQualityOverrideEnabled": "True",
+  "DFIntConnectionMTUSize": "900",
+  "FIntRenderLocalLightUpdatesMin": "1",
+  "FIntActivatedCountTimerMSKeyboard": "300",
+  "FFlagMessageBusCallOptimization": "True",
+  "FFlagAnimationClipMemCacheEnabled": "True",
+  "DFFlagReportAssetRequestV1Telemetry": "False",
+  "DFFlagRccLoadSoundLengthTelemetryEnabled": "False",
+  "DFIntCodecMaxIncomingPackets": "100",
+  "DFFlagDebugPerfMode": "True",
+  "DFIntPerformanceControlTextureQualityBestUtility": "-1",
+  "DFFlagSendRenderFidelityTelemetry": "False",
+  "DFIntReportRecordingDeviceInfoRateHundredthsPercentage": "0",
+  "DFIntTargetTimeDelayFacctorTenths": "10",
+  "DFIntClientNetworkInfluxHundredthsPercentage": "0",
+  "FFlagDebugForceFutureIsBrightPhase2": "True",
+  "FFlagEnableZstdForClientSettings": "False",
+  "DFFlagGpuVsCpuBoundTelemetry": "False",
+  "FFlagEnableVisBugChecks27": "False",
+  "DFIntRakNetMtuValue2InBytes": "1240",
+  "FFlagEnableInGameMenuDurationLogger": "False",
+  "DFIntWaitOnUpdateNetworkLoopEndedMS": "100",
+  "DFIntTextureQualityOverride": "0",
+  "DFFlagCollectAudioPluginTelemetry": "False",
+  "FIntGrassMovementReducedMotionFactor": "0",
+  "DFIntBatchThumbnailResultsSizeCap": "200",
+  "DFIntUserIdPlayerNameCacheSize": "33554432",
+  "FFlagReconnectDisabled": "True",
+  "FFlagFixSensitivityTextPrecision": "False",
+  "DFIntNetworkQualityResponderMaxWaitTime": "1",
+  "FIntDefaultMeshCacheSizeMB": "256",
+  "FFlagEnableQuickGameLaunch": "False",
+  "FStringPerformanceSendMeasurementAPISubdomain": "opt-out",
+  "FStringErrorUploadToBacktraceBaseUrl": "http://opt-out.roblox.com",
+  "DFIntClientLightingTechnologyChangedTelemetryHundredthsPercent": "0",
+  "FFlagRenderGpuTextureCompressor": "True",
+  "DFIntRaknetBandwidthPingSendEveryXSeconds": "1",
+  "DFFlagGraphicsQualityUsageTelemetry": "False",
+  "FIntUITextureMaxRenderTextureSize": "1024",
+  "FFlagFastGPULightCulling3": "True",
+  "FIntSimSolverResponsiveness": "2147483647",
+  "DFIntRakNetNakResendDelayMs": "10",
+  "DFIntMaxReceiveToDeserializeLatencyMilliseconds": "10",
+  "FFlagGraphicsGLEnableHQShadersExclusion": "False",
+  "FFlagCreationDBCompressRequest": "False",
+  "DFIntClientPacketExcessMicroseconds": "1000",
+  "DFIntCanHideGuiGroupId": "32380007",
+  "FIntRuntimeMaxNumOfDPCs": "64",
+  "DFIntNetworkQualityResponderUnit": "10",
+  "FFlagRenderNoLowFrmBloom": "True",
+  "DFIntWaitOnRecvFromLoopEndedMS": "100",
+  "FIntActivatedCountTimerMSMouse": "300",
+  "DFFlagReportRenderDistanceTelemetry": "False",
+  "FIntInterpolationMaxDelayMSec": "100",
+  "DFFlagUseVisBugChecks": "False",
+  "FIntLmsClientRollout2": "0",
+  "DFIntRakNetApplicationFeedbackScaleUpThresholdPercent": "0",
+  "FIntRenderLocalLightUpdatesMax": "1",
+  "FFlagDebugForceFutureIsBrightPhase3": "True",
+  "DFIntJoinDataItemEstimatedCompressionRatioHundreths": "0",
+  "DFIntClusterCompressionLevel": "0",
+  "FFlagEnableCommandAutocomplete": "False",
+  "DFIntClientPacketHealthyAllocationPercent": "20",
+  "FFlagVoiceBetaBadge": "False",
+  "FIntRenderShadowmapBias": "0",
+  "FFlagPreloadAllFonts": "True",
+  "DFIntRakNetNakResendDelayRttPercent": "50",
+  "DFIntRakNetApplicationFeedbackScaleUpFactorHundredthPercent": "0",
+  "FFlagRenderDebugCheckThreading2": "True",
+  "DFIntMaxProcessPacketsStepsPerCyclic": "5000",
+  "DFIntNetworkInProcessLimitGameplayMsClient": "0",
+  "DFFlagHttpApplyDecompressionMultiplier": "False",
+  "DFStringRobloxAnalyticsSubDomain": "opt-out",
+  "DFIntReportOutputDeviceInfoRateHundredthsPercentage": "0",
+  "DFIntLargePacketQueueSizeCutoffMB": "1000",
+  "DFFlagMergeFakeInputEvents3": "True",
+  "FIntMeshContentProviderForceCacheSize": "268435456",
+  "DFIntRakNetNakResendDelayMsMax": "100",
+  "DFIntTextureCompositorActiveJobs": "0",
+  "FIntRobloxGuiBlurIntensity": "0",
+  "FIntTerrainArraySliceSize": "0",
+  "DFIntGameNetCompressionLodByteBudgetThresholdPct": "0",
+  "DFIntMaxProcessPacketsJobScaling": "10000",
+  "FFlagTopBarUseNewBadge": "True",
+  "FFlagPreloadTextureItemsOption4": "True",
+  "DFIntCodecMaxOutgoingFrames": "10000",
+  "DFIntRaknetBandwidthInfluxHundredthsPercentageV2": "10000",
+  "DFFlagRakNetUseSlidingWindow4": "True",
+  "FIntTerrainOTAMaxTextureSize": "1024",
+  "DFFlagDebugSkipMeshVoxelizer": "True",
+  "FFlagVisBugChecksThreadYield": "False",
+  "DFIntHttpCurlConnectionCacheSize": "134217728",
+  "DFStringAltHttpPointsReporterUrl": "http://opt-out.roblox.com",
+  "FStringTerrainMaterialTable2022": "",
+  "FIntRakNetDatagramMessageIdArrayLength": "1024",
+  "FIntTaskSchedulerThreadMin": "4",
+  "FIntEmotesAnimationsPerPlayerCacheSize": "16777216",
+  "DFIntJoinDataCompressionLevel": "0",
+  "DFIntRakNetLoopMs": "1",
+  "DFIntNetworkSchemaCompressionRatio": "0",
+  "DFIntMaxDataPacketPerSend": "100000",
+  "DFIntClusterEstimatedCompressionRatioHundredths": "0",
+  "DFIntMaxProcessPacketsStepsAccumulated": "0",
+  "DFIntMaxAcceptableUpdateDelay": "1",
+  "FIntFontSizePadding": "2",
+  "DFStringCrashUploadToBacktraceBaseUrl": "http://opt-out.roblox.com",
+  "FFlagDebugLightGridShowChunks": "False",
+  "DFIntRakNetMtuValue1InBytes": "1280",
+  "FFlagLuaAppEnableFoundationColors7": "True",
+  "DFFlagFacialAnimationStreaming2": "False",
+  "DFIntClientPacketMaxDelayMs": "1",
+  "DFIntInitialAccelerationLatencyMultTenths": "1",
+  "DFIntBufferCompressionLevel": "0",
+  "DFFlagRakNetEnablePoll": "True",
+  "FFlagDebugCheckRenderThreading": "True",
+  "DFIntVoiceChatVolumeThousandths": "6000",
+  "FIntHSRClusterSymmetryDistancePercent": "10000",
+  "DFIntRakNetSelectTimeoutMs": "1",
+  "FFlagHighlightOutlinesOnMobile": "True",
+  "DFIntRakNetResendRttMultiple": "1",
+  "FFlagGraphicsGLEnableSuperHQShadersExclusion": "False",
+  "FIntRenderLocalLightFadeInMs": "0",
+  "FStringTerrainMaterialTablePre2022": "",
+  "FIntRakNetResendBufferArrayLength": "128",
+  "FFlagNewLightAttenuation": "True",
+  "DFIntTrackCountryRegionAPIHundredthsPercent": "10000",
+  "DFFlagEmitSafetyTelemetryInCallbackEnable": "False",
+  "DFFlagEnableSkipUpdatingGlobalTelemetryInfo2": "False",
+  "DFFlagRobloxTelemetryAddDeviceRAMPointsV2": "False",
+  "DFIntRakNetMtuValue3InBytes": "1200",
+  "FFlagSortKeyOptimization": "True"
+  };
+
+  const allFflags = Object.entries(fflagsData).map(([key,value]) => `"${key}": ${JSON.stringify(value)}`);
+
+  const generateBtn = document.getElementById('generateBtn');
+  const loadingEl = document.getElementById('loading');
+  const fflagsEl = document.getElementById('fflags');
+  const copyBtn = document.getElementById('copyBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+
+  function pickUniqueFflags(array, n) {
+    const copy = [...array];
+    const selected = [];
+    n = Math.min(n, copy.length);
+    for (let i = 0; i < n; i++) {
+      const index = Math.floor(Math.random() * copy.length);
+      selected.push(copy[index]);
+      copy.splice(index,1);
+    }
+    return selected;
+  }
+
+ function generateFFlags() {
+    generateBtn.disabled = true;
+    generateBtn.classList.add('loading');
+    
+    // Change text to loading phase
+    generateBtn.textContent = "Generating...";
+
+    loadingEl.textContent = "Generating FFlags...";
+
+    const totalTime = Math.floor(Math.random() * 10 + 1) * 1000;
+    const phaseTime = totalTime / 3;
+
+    setTimeout(() => {
+      loadingEl.textContent = "Almost done...";
+      setTimeout(() => {
+        loadingEl.textContent = "Getting near...";
+        setTimeout(() => {
+          const selected = pickUniqueFflags(allFflags, 50);
+          fflagsEl.style.display = "block";
+          fflagsEl.textContent = selected.join('\n');
+          loadingEl.textContent = "FFLAGS GENERATED!";
+          generateBtn.disabled = false;
+          generateBtn.classList.remove('loading');
+
+          // Update the button text to "Generate More"
+          generateBtn.textContent = "Generate More";
+
+          copyBtn.style.display = "inline-block";
+          downloadBtn.style.display = "inline-block";
+        }, phaseTime);
+      }, phaseTime);
+    }, phaseTime);
+}
+
+
+  generateBtn.addEventListener('click', generateFFlags);
+
+  copyBtn.addEventListener('click', () => {
+    navigator.clipboard.writeText(fflagsEl.textContent)
+      .then(() => alert('FFlags copied to clipboard!'))
+      .catch(() => alert('Failed to copy FFlags.'));
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    const blob = new Blob([`{\n${fflagsEl.textContent}\n}`], {type: "text/plain"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = "fflags.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+</script>
+</body>
+</html>
